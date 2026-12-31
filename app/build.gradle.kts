@@ -51,6 +51,15 @@ dependencies {
     // Icons & Material
     implementation("androidx.compose.material:material-icons-extended:1.7.8")
 
+    // Biometrics & Auth Credentials
+    implementation("androidx.biometric:biometric-ktx:1.2.0-alpha05")
+    implementation("androidx.credentials:credentials:1.3.0")
+    implementation("androidx.credentials:credentials-play-services-auth:1.3.0")
+    implementation("com.google.android.libraries.identity.googleid:googleid:1.1.1")
+
+    // Animations (Lottie)
+    implementation("com.airbnb.android:lottie-compose:6.6.2")
+
     // Room Database
     implementation("androidx.room:room-runtime:2.6.1")
     implementation("androidx.room:room-ktx:2.6.1")

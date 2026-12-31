@@ -19,16 +19,14 @@ import com.example.repackai.ui.screens.auth.RoleSelectionScreen
 import com.example.repackai.ui.screens.customer.*
 import com.example.repackai.ui.screens.inspector.*
 import com.example.repackai.ui.screens.manager.*
+import com.example.repackai.ui.screens.notifications.NotificationsScreen
 import com.example.repackai.ui.screens.profile.ProfileScreen
+
 import com.example.repackai.ui.screens.splash.SplashScreen
 import com.example.repackai.ui.screens.staff.*
 import com.example.repackai.ui.viewmodel.MainViewModel
 
-data class BottomNavItem(
-    val title: String,
-    val route: String,
-    val icon: ImageVector
-)
+
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -82,50 +80,22 @@ fun MainNavGraph(
     )
 
     Scaffold(
-        topBar = {
-            if (showBottomBar) {
-                TopAppBar(
-                    title = {
-                        RoleSelectorHeader(
-                            currentRole = currentRole,
-                            onRoleSelected = { selected ->
-                                viewModel.switchRole(selected)
-                                val targetRoute = when (selected) {
-                                    UserRole.CUSTOMER -> Screen.CustomerHome.route
-                                    UserRole.COLLECTION_STAFF -> Screen.StaffDashboard.route
-                                    UserRole.AI_INSPECTOR -> Screen.InspectionQueue.route
-                                    UserRole.WAREHOUSE_MANAGER -> Screen.Inventory.route
-                                }
-                                navController.navigate(targetRoute) {
-                                    popUpTo(0)
-                                }
-                            }
-                        )
-                    }
-                )
-            }
-        },
+        topBar = {},
         bottomBar = {
             if (showBottomBar) {
-                NavigationBar {
-                    bottomNavItems.forEach { item ->
-                        val isSelected = currentRoute == item.route
-                        NavigationBarItem(
-                            selected = isSelected,
-                            onClick = {
-                                if (currentRoute != item.route) {
-                                    navController.navigate(item.route) {
-                                        popUpTo(Screen.CustomerHome.route) { saveState = true }
-                                        launchSingleTop = true
-                                        restoreState = true
-                                    }
-                                }
-                            },
-                            icon = { Icon(item.icon, contentDescription = item.title) },
-                            label = { Text(item.title) }
-                        )
+                com.example.repackai.ui.components.GlassBottomBar(
+                    items = bottomNavItems,
+                    currentRoute = currentRoute,
+                    onItemSelected = { item ->
+                        if (currentRoute != item.route) {
+                            navController.navigate(item.route) {
+                                popUpTo(Screen.CustomerHome.route) { saveState = true }
+                                launchSingleTop = true
+                                restoreState = true
+                            }
+                        }
                     }
-                }
+                )
             }
         }
     ) { innerPadding ->
@@ -189,8 +159,19 @@ fun MainNavGraph(
                     userProfile = userProfile,
                     requests = allRequests,
                     onSchedulePickupClick = { navController.navigate(Screen.CreateRequest.route) },
-                    onRequestClick = { id -> navController.navigate(Screen.RequestDetails.createRoute(id)) },
-                    onViewHistoryClick = { navController.navigate(Screen.CustomerHistory.route) }
+                    onAddBoxClick = { navController.navigate(Screen.AddBox.route) },
+                    onRewardsClick = { navController.navigate(Screen.Rewards.route) },
+                    onRequestClick = { id -> navController.navigate(Screen.PickupTracking.createRoute(id)) },
+                    onNotificationsClick = { navController.navigate(Screen.Notifications.route) }
+                )
+            }
+
+            composable(Screen.AddBox.route) {
+                AddBoxScreen(
+                    onBoxAdded = { boxId ->
+                        navController.popBackStack()
+                    },
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 
@@ -198,12 +179,37 @@ fun MainNavGraph(
                 CreateRequestScreen(
                     onSubmitRequest = { address, phone, date, timeSlot, type, quantity, notes ->
                         viewModel.createPickupRequest(address, phone, date, timeSlot, type, quantity, notes) { created ->
-                            navController.navigate(Screen.RequestDetails.createRoute(created.id)) {
+                            navController.navigate(Screen.PickupTracking.createRoute(created.id)) {
                                 popUpTo(Screen.CreateRequest.route) { inclusive = true }
                             }
                         }
                     },
                     onBack = { navController.popBackStack() }
+                )
+            }
+
+            composable(
+                route = Screen.PickupTracking.route,
+                arguments = listOf(navArgument("requestId") { type = NavType.StringType })
+            ) { backStackEntry ->
+                val requestId = backStackEntry.arguments?.getString("requestId") ?: ""
+                val request = allRequests.find { it.id == requestId }
+                PickupTrackingScreen(
+                    request = request,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable(Screen.Rewards.route) {
+                RewardsScreen(
+                    ecoPoints = userProfile?.ecoPoints ?: 450,
+                    onBackClick = { navController.popBackStack() }
+                )
+            }
+
+            composable(Screen.Notifications.route) {
+                NotificationsScreen(
+                    onBackClick = { navController.popBackStack() }
                 )
             }
 

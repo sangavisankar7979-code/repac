@@ -1,157 +1,115 @@
 package com.example.repackai.ui.screens.inspector
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.*
+import androidx.compose.material.icons.filled.AutoAwesome
+import androidx.compose.material.icons.filled.Inventory2
+import androidx.compose.material.icons.filled.QrCodeScanner
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.repackai.domain.model.PackageType
 import com.example.repackai.domain.model.PackagingItem
 import com.example.repackai.domain.model.PickupRequest
-import com.example.repackai.ui.components.MetricCard
-import com.example.repackai.ui.components.StatusBadge
+import com.example.repackai.ui.components.*
 import com.example.repackai.ui.theme.AiPurple
+import com.example.repackai.ui.theme.EcoLeafGreen
+import com.example.repackai.ui.theme.EmeraldGradMid
 
 @Composable
 fun InspectionQueueScreen(
     pendingRequests: List<PickupRequest>,
     packages: List<PackagingItem>,
-    onStartAiInspection: (String, String, com.example.repackai.domain.model.PackageType) -> Unit,
+    onStartAiInspection: (String, String, PackageType) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    LazyColumn(
-        modifier = modifier
-            .fillMaxSize()
-            .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // AI Vision Banner
-        item {
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = AiPurple.copy(alpha = 0.15f))
+    GlassBackgroundContainer(modifier = modifier) {
+        Column(modifier = Modifier.fillMaxSize().systemBarsPadding()) {
+            GlassTopBar(title = "AI Inspection Queue")
+
+            LazyColumn(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .padding(horizontal = 20.dp),
+                contentPadding = PaddingValues(vertical = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
-                Column(modifier = Modifier.padding(20.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column {
-                            Text(
-                                text = "AI Package Vision Inspection",
-                                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                                color = AiPurple
-                            )
-                            Text(
-                                text = "Automated quality grading & defect detection",
-                                style = MaterialTheme.typography.bodyMedium,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
+                // Banner Card
+                item {
+                    GlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 24.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth().padding(4.dp),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column {
+                                Text("AI VISION QUALITY HUB", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold), color = AiPurple)
+                                Spacer(modifier = Modifier.height(4.dp))
+                                Text("Automated Defect Scan", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                                Text("Model: Packaging-Vision-v2 (96.4% Acc.)", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.7f))
+                            }
+
+                            Box(
+                                modifier = Modifier
+                                    .size(50.dp)
+                                    .clip(CircleShape)
+                                    .background(AiPurple.copy(alpha = 0.2f)),
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(Icons.Default.AutoAwesome, contentDescription = null, tint = AiPurple, modifier = Modifier.size(28.dp))
+                            }
                         }
-                        Icon(
-                            imageVector = Icons.Default.AutoAwesome,
-                            contentDescription = null,
-                            tint = AiPurple,
-                            modifier = Modifier.size(36.dp)
-                        )
                     }
                 }
-            }
-        }
 
-        item {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                MetricCard(
-                    title = "Pending Queue",
-                    value = "${pendingRequests.size + 4}",
-                    subtitle = "Awaiting Vision Scan",
-                    icon = Icons.Default.Scanner,
-                    accentColor = AiPurple,
-                    modifier = Modifier.weight(1f)
-                )
-                MetricCard(
-                    title = "AI Accuracy",
-                    value = "96.4%",
-                    subtitle = "Calibrated Model",
-                    icon = Icons.Default.Verified,
-                    accentColor = Color(0xFF16A34A),
-                    modifier = Modifier.weight(1f)
-                )
-            }
-        }
+                item {
+                    Text("Packages Awaiting AI Inspection", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold))
+                }
 
-        item {
-            Text(
-                text = "Items Ready For Quality Inspection",
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-            )
-        }
+                items(packages) { item ->
+                    GlassCard(modifier = Modifier.fillMaxWidth(), cornerRadius = 20.dp) {
+                        Row(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.SpaceBetween,
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Box(
+                                    modifier = Modifier
+                                        .size(46.dp)
+                                        .clip(RoundedCornerShape(12.dp))
+                                        .background(AiPurple.copy(alpha = 0.15f)),
+                                    contentAlignment = Alignment.Center
+                                ) {
+                                    Icon(Icons.Default.Inventory2, contentDescription = null, tint = AiPurple)
+                                }
 
-        items(pendingRequests) { req ->
-            Card(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable {
-                        val sampleSerial = "BOX-" + req.id.takeLast(4) + "-X"
-                        onStartAiInspection(req.id, sampleSerial, req.packageType)
-                    },
-                shape = RoundedCornerShape(16.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
-            ) {
-                Column(modifier = Modifier.padding(16.dp)) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        horizontalArrangement = Arrangement.SpaceBetween,
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Text(
-                            text = req.packageType.label,
-                            style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-                        )
-                        StatusBadge(status = req.status)
-                    }
+                                Column {
+                                    Text(item.type.label, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold))
+                                    Text("Serial: ${item.serialNumber} • Cycles: ${item.totalCyclesCompleted}/50", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.6f))
+                                }
+                            }
 
-                    Spacer(modifier = Modifier.height(6.dp))
-
-                    Text(
-                        text = "Batch ID: #${req.id} | Qty: ${req.quantity} units",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-                    Text(
-                        text = "Source: ${req.customerName}",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
-
-                    Spacer(modifier = Modifier.height(14.dp))
-
-                    Button(
-                        onClick = {
-                            val sampleSerial = "BOX-" + req.id.takeLast(4) + "-X"
-                            onStartAiInspection(req.id, sampleSerial, req.packageType)
-                        },
-                        modifier = Modifier.fillMaxWidth(),
-                        colors = ButtonDefaults.buttonColors(containerColor = AiPurple),
-                        shape = RoundedCornerShape(12.dp)
-                    ) {
-                        Icon(Icons.Default.Camera, contentDescription = null)
-                        Spacer(modifier = Modifier.width(8.dp))
-                        Text("Start AI Packaging Scan")
+                            Button(
+                                onClick = { onStartAiInspection(item.id, item.serialNumber, item.type) },
+                                shape = RoundedCornerShape(14.dp),
+                                colors = ButtonDefaults.buttonColors(containerColor = AiPurple)
+                            ) {
+                                Icon(Icons.Default.QrCodeScanner, contentDescription = null, modifier = Modifier.size(16.dp))
+                                Spacer(modifier = Modifier.width(6.dp))
+                                Text("Scan", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold))
+                            }
+                        }
                     }
                 }
             }

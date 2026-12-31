@@ -32,4 +32,19 @@ sealed class Screen(val route: String) {
 
     // Profile & Settings
     object Profile : Screen("profile")
+
+    // Additional Features
+    object AddBox : Screen("add_box")
+    object Rewards : Screen("rewards")
+    object Notifications : Screen("notifications")
+    object PickupTracking : Screen("pickup_tracking/{requestId}") {
+        fun createRoute(requestId: String) = "pickup_tracking/$requestId"
+    }
 }
+
+data class BottomNavItem(
+    val title: String,
+    val route: String,
+    val icon: androidx.compose.ui.graphics.vector.ImageVector
+)
+

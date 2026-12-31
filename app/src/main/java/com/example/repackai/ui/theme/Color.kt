@@ -60,13 +60,25 @@ val SurfaceVariantDark = Color(0xFF334155)
 val OnSurfaceVariantDark = Color(0xFF94A3B8)
 val OutlineDark = Color(0xFF475569)
 
-// Lifecycle & Status Semantic Colors
-val StatusSuccess = Color(0xFF16A34A)
-val StatusInfo = Color(0xFF0284C7)
-val StatusWarning = Color(0xFFD97706)
-val StatusDanger = Color(0xFFDC2626)
+// Glassmorphism & Gradient Special Colors
+val EmeraldGradStart = Color(0xFF0F766E)
+val EmeraldGradMid = Color(0xFF14B8A6)
+val TealGradEnd = Color(0xFF042F2C)
+
+val GlassSurfaceLight = Color(0x99FFFFFF)
+val GlassBorderLight = Color(0xE6FFFFFF)
+val GlassSurfaceDark = Color(0x660F172A)
+val GlassBorderDark = Color(0x33FFFFFF)
+val GlassCardGlow = Color(0x2214B8A6)
+
+// Semantic Accent & Status Colors
+val StatusSuccess = Color(0xFF10B981)
+val StatusInfo = Color(0xFF06B6D4)
+val StatusWarning = Color(0xFFF59E0B)
+val StatusDanger = Color(0xFFEF4444)
 val StatusNeutral = Color(0xFF64748B)
 
-val EcoLeafGreen = Color(0xFF22C55E)
-val EcoGold = Color(0xFFEAB308)
+val EcoLeafGreen = Color(0xFF10B981)
+val EcoGold = Color(0xFFF59E0B)
 val AiPurple = Color(0xFF8B5CF6)
+
